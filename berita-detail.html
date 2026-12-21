@@ -128,7 +128,7 @@
       googleSheetsCsvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTOci3czXxtMv3-ioUhAyZ13oLiUvkM1VOAZfs3O3Cdb9e8RiVtjqu0mqEsnhSr0Un-5y7zKuZ9I6At/pub?gid=0&single=true&output=csv",
       // GANTI DENGAN URL CLOUDFLARE WORKER ANDA (tanpa garis miring di akhir)
       // Kosongkan ("") jika ingin fallback ke window.location.href
-      shareBaseUrl: "https://menangsih-share.menangsih-heritage-craft.workers.dev/"
+      shareBaseUrl: "https://menangsih-share.menangsih-heritage-craft.workers.dev"
     };
 
     const NEWS_ITEMS = [
@@ -285,6 +285,17 @@
       const paragraphs = rawContent.includes("||")
         ? rawContent.split("||").map(p => p.trim()).filter(Boolean)
         : rawContent.split(/\n\s*\n|\n/).map(p => p.trim()).filter(Boolean);
+
+      const shareBase = (NEWS_CONFIG.shareBaseUrl || "").replace(/\/+$/, "");
+      let shareUrl = window.location.href;
+      if (shareBase) {
+        const shareParams = new URLSearchParams();
+        if (article.slug) shareParams.set("slug", article.slug);
+        if (article.id) shareParams.set("id", String(article.id));
+        shareUrl = `${shareBase}/?${shareParams.toString()}`;
+      }
+      const waText = `${article.title}${article.summary ? "\n\n" + article.summary : ""}\n\nBaca selengkapnya: ${shareUrl}`;
+      const waShareHref = `https://wa.me/?text=${encodeURIComponent(waText)}`;
 
       document.getElementById("article-container").innerHTML = `
         <span class="inline-block px-3.5 py-1 rounded-full bg-tapis-maroon text-white text-xs font-bold mb-4">${article.category}</span>
