@@ -123,9 +123,12 @@
   </footer>
 
   <script>
-    const NEWS_CONFIG = {
+        const NEWS_CONFIG = {
       // TEMPEL LINK CSV GOOGLE SHEETS BERITA YANG SAMA SEPERTI DI berita.html
-      googleSheetsCsvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTOci3czXxtMv3-ioUhAyZ13oLiUvkM1VOAZfs3O3Cdb9e8RiVtjqu0mqEsnhSr0Un-5y7zKuZ9I6At/pub?gid=0&single=true&output=csv"
+      googleSheetsCsvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTOci3czXxtMv3-ioUhAyZ13oLiUvkM1VOAZfs3O3Cdb9e8RiVtjqu0mqEsnhSr0Un-5y7zKuZ9I6At/pub?gid=0&single=true&output=csv",
+      // GANTI DENGAN URL CLOUDFLARE WORKER ANDA (tanpa garis miring di akhir)
+      // Kosongkan ("") jika ingin fallback ke window.location.href
+      shareBaseUrl: "https://menangsih-share.menangsih-heritage-craft.workers.dev/"
     };
 
     const NEWS_ITEMS = [
@@ -268,8 +271,12 @@
       }
 
       const params = new URLSearchParams(window.location.search);
+      const targetSlug = params.get("slug");
       const targetId = params.get("id");
-      const article = NEWS_ITEMS.find(n => String(n.id) === String(targetId) || n.slug === targetId) || NEWS_ITEMS[0];
+      const article =
+        (targetSlug && NEWS_ITEMS.find(n => n.slug === targetSlug || String(n.id) === String(targetSlug))) ||
+        (targetId && NEWS_ITEMS.find(n => String(n.id) === String(targetId) || n.slug === targetId)) ||
+        NEWS_ITEMS[0];
 
       if (!article) return;
 
@@ -294,7 +301,7 @@
 
         <div class="mt-10 pt-6 border-t border-wood/15 flex flex-wrap items-center justify-between gap-4">
           <a href="berita.html" class="px-5 py-2.5 rounded-xl bg-wood hover:bg-wood-dark text-white text-sm font-semibold transition-colors">← Lihat Berita Lainnya</a>
-          <a href="https://wa.me/?text=${encodeURIComponent(article.title + ' - ' + window.location.href)}" target="_blank" rel="noopener" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold transition-colors">Bagikan ke WhatsApp</a>
+          <a href="${waShareHref}" target="_blank" rel="noopener" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold transition-colors">Bagikan ke WhatsApp</a>
         </div>
       `;
 
